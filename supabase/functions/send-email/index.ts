@@ -51,9 +51,10 @@ const handler = async (req: Request): Promise<Response> => {
           subject: "Thank you for your nomination!",
           html: `
             <p>Hi ${data.nominatorFirstName},</p>
-            <p>We've received your nomination for ${data.bossName}. Thank you for taking the time to recognize outstanding leadership through Best Bosses!</p>
-            <p>Our team will now review your submission to ensure it meets our publishing standards. Once it is approved, we will notify you with the live listing and full access to our directory of amazing leaders.</p>
-            <p>Truly appreciated,<br>The Best Bosses Team</p>
+            <p>We've received your nomination for ${data.bossName}. Thank you for taking the time to recognize outstanding leadership through Best Bosses.</p>
+            <p>Our team will now review your submission to ensure it meets our publishing standards. Once it is approved, we will notify you with the live listing.</p>
+            <p>We appreciate your contribution to fostering a culture of great leadership.</p>
+            <p>Warm regards,<br>The Best Bosses Team</p>
           `,
         });
         break;
@@ -80,7 +81,7 @@ const handler = async (req: Request): Promise<Response> => {
       case 'nomination_approved_boss':
         const bossLinkedinShareText = encodeURIComponent(`Happy to be nominated by ${data.nominatorName} as a #BestBoss.\n\nWho's a manager who made a big difference in your career?\n\n${data.bossProfileUrl}`);
         const bossLinkedinShareUrl = `https://www.linkedin.com/feed/?shareActive=true&text=${bossLinkedinShareText}`;
-        
+
         emailResponse = await resend.emails.send({
           from: "Best Bosses <info@bestbosses.org>",
           to: [to],
@@ -93,11 +94,13 @@ const handler = async (req: Request): Promise<Response> => {
             <p>At BestBosses.org (the internet's only verified manager review site), we fundamentally believe the best bosses deserve to be recognized - and to get the best talent on their teams.</p>
             <p>So be sure to share your award today:</p>
             <div style="margin: 20px 0;">
-              <p><strong>1) <a href="${bossLinkedinShareUrl}">Post on LinkedIn</a></strong></p>
-              
-              <p><strong>2) <a href="https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=Certified%20Best%20Boss&organizationId=99177270&issueYear=${new Date().getFullYear()}&issueMonth=${new Date().getMonth() + 1}&certUrl=${encodeURIComponent(data.bossProfileUrl)}">Add to LinkedIn Profile</a></strong></p>
-              
-              <p><strong>3) <a href="mailto:?subject=Add to My Job Posting&body=Just forward this email to your recruiter:%0A%0ACan you please add the following bullet to our 'What We Offer' section:%0A%0AWork with a BestBosses.org-certified top manager. Learn more here: ${data.bossProfileUrl}">Add to a Job Posting</a></strong></p>
+              <p><strong><a href="${data.bossProfileUrl}">Download Your Certificate</a></strong></p>
+
+              <p><strong><a href="${bossLinkedinShareUrl}">Post on LinkedIn</a></strong></p>
+
+              <p><strong><a href="https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=Certified%20Best%20Boss&organizationId=99177270&issueYear=${new Date().getFullYear()}&issueMonth=${new Date().getMonth() + 1}&certUrl=${encodeURIComponent(data.bossProfileUrl)}">Add to Your LinkedIn Profile</a></strong></p>
+
+              <p><strong><a href="mailto:?subject=Add to My Job Posting&body=Just forward this email to your recruiter:%0A%0ACan you please add the following bullet to our 'What We Offer' section:%0A%0AWork with a BestBosses.org-certified top manager. Learn more here: ${data.bossProfileUrl}">Add to a Job Posting</a></strong></p>
             </div>
             <p>Congrats again! 🎉<br>-The Best Bosses Team</p>
           `,

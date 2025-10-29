@@ -6,7 +6,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ExternalLink, Download, Share2 } from "lucide-react";
+import { ExternalLink, Download, Share2, Award, Briefcase } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 interface Boss {
@@ -146,9 +146,34 @@ export const BossProfile = () => {
 
   const handleShare = () => {
     const currentUrl = window.location.href;
-    const shareText = encodeURIComponent(`🏆 Congratulations to ${boss?.first_name} ${boss?.last_name} for being recognized as a Certified #BestBoss!\n\nWho's a manager who made a big difference in your career?\n\nGive 'em a little ❤️ today!\n\n${currentUrl}`);
+    const shareText = encodeURIComponent(`🏆 Congratulations to ${boss?.first_name} ${boss?.last_name} for being recognized as a Certified #BestBoss!\n\nWho's a manager who made a big difference in your career?\n\nGive 'em a little ❤️ today!`);
     const shareUrl = `https://www.linkedin.com/feed/?shareActive=true&text=${shareText}`;
     window.open(shareUrl, '_blank');
+  };
+
+  const handleAddToLinkedIn = () => {
+    const currentUrl = window.location.href;
+    const today = new Date();
+    const linkedInUrl = `https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=Certified%20Best%20Boss&organizationId=99177270&issueYear=${today.getFullYear()}&issueMonth=${today.getMonth() + 1}&certUrl=${encodeURIComponent(currentUrl)}`;
+    window.open(linkedInUrl, '_blank');
+
+    toast({
+      title: "Opening LinkedIn",
+      description: "Add this certification to your LinkedIn profile!",
+    });
+  };
+
+  const handleAddToJobPosting = () => {
+    const currentUrl = window.location.href;
+    const subject = encodeURIComponent("Add to My Job Posting");
+    const body = encodeURIComponent(`Just forward this email to your recruiter:\n\nCan you please add the following bullet to our "What We Offer" section:\n\nWork with a BestBosses.org-certified top manager. Learn more here: ${currentUrl}`);
+    const mailtoUrl = `mailto:?subject=${subject}&body=${body}`;
+    window.location.href = mailtoUrl;
+
+    toast({
+      title: "Email Draft Created",
+      description: "Forward this to your recruiter to add to job postings!",
+    });
   };
 
   const handleDownloadCertificate = () => {
@@ -388,14 +413,65 @@ export const BossProfile = () => {
             
             <CardContent className="space-y-8">
               <div>
-                <a 
-                  href={boss.linkedin_profile} 
-                  target="_blank" 
+                <a
+                  href={boss.linkedin_profile}
+                  target="_blank"
                   rel="noopener noreferrer"
                   className="text-primary hover:underline inline-flex items-center gap-1 text-lg"
                 >
                   View LinkedIn Profile <ExternalLink className="w-5 h-5" />
                 </a>
+              </div>
+
+              {/* Certificate Display */}
+              <div>
+                <h3 className="text-xl font-semibold mb-4 flex items-center gap-2">
+                  <Award className="w-6 h-6 text-primary" />
+                  Best Boss Certificate
+                </h3>
+                <div className="bg-gradient-to-br from-primary via-primary-glow to-purple-600 p-8 rounded-lg text-white shadow-xl">
+                  <div className="text-center space-y-6">
+                    <div className="text-5xl font-serif font-bold">
+                      CERTIFIED
+                    </div>
+                    <div className="text-6xl font-serif font-bold text-orange-400">
+                      BEST BOSS
+                    </div>
+                    <div className="text-xl opacity-90">
+                      This is to certify that
+                    </div>
+                    <div className="text-4xl font-serif font-bold">
+                      {boss.first_name} {boss.last_name}
+                    </div>
+                    <div className="text-lg opacity-90">
+                      has been recognized as an outstanding leader by their team.
+                    </div>
+                    <div className="pt-6 border-t border-white/20">
+                      <div className="text-sm font-semibold text-orange-400">
+                        BESTBOSSES.ORG
+                      </div>
+                      <div className="text-sm opacity-75">
+                        Great Leaders, Verified.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Certificate Actions */}
+                <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <Button onClick={handleDownloadCertificate} variant="outline" className="w-full">
+                    <Download className="w-4 h-4 mr-2" />
+                    Download Certificate
+                  </Button>
+                  <Button onClick={handleAddToLinkedIn} variant="outline" className="w-full">
+                    <Award className="w-4 h-4 mr-2" />
+                    Add to LinkedIn Profile
+                  </Button>
+                  <Button onClick={handleAddToJobPosting} variant="outline" className="w-full">
+                    <Briefcase className="w-4 h-4 mr-2" />
+                    Add to Job Posting
+                  </Button>
+                </div>
               </div>
 
               <div>
@@ -405,9 +481,9 @@ export const BossProfile = () => {
                   <div className="mt-4 pt-4 border-t border-primary/10">
                     <p className="text-sm text-muted-foreground">
                       Nominated by{" "}
-                       <a 
-                         href={boss.profiles?.linkedin_profile || '#'} 
-                         target="_blank" 
+                       <a
+                         href={boss.profiles?.linkedin_profile || '#'}
+                         target="_blank"
                          rel="noopener noreferrer"
                          className="text-primary hover:underline"
                        >
