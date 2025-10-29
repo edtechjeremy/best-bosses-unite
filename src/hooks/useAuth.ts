@@ -29,12 +29,19 @@ export const useAuth = () => {
     // Get initial session
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (!mounted) return;
-      
+
       console.log('Initial session:', session?.user?.email);
-      
+
       setSession(session);
       setUser(session?.user ?? null);
       setIsAdmin(session?.user?.email === 'schifeling@gmail.com');
+      setIsLoading(false);
+    }).catch((error) => {
+      if (!mounted) return;
+
+      console.error('Error getting session:', error);
+
+      // Set loading to false even on error to prevent endless loading
       setIsLoading(false);
     });
 
